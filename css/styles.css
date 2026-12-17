@@ -1303,8 +1303,21 @@ html, body {
 
 .exam-controls-cluster {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.mode-toggle-btn[data-live-mode="esbas"] {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent-cyan);
+}
+
+.mode-toggle-btn[data-live-mode="practice"] {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
 }
 
 #btn-flag-question.flagged {
