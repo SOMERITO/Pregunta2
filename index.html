@@ -185,8 +185,8 @@
                   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                 </div>
                 <div class="mode-body">
-                  <strong>Simulacro Oficial (Tipo ESBAS)</strong>
-                  <span>Cronómetro global, navegación libre, banderas de revisión y evaluación al finalizar.</span>
+                  <strong>Simulacro Real (Tipo ESBAS)</strong>
+                  <span>Solo marca tu respuesta sin revelar si acertaste; al finalizar verás el puntaje, aciertos y errores.</span>
                 </div>
               </button>
               <button type="button" class="mode-card interactive-btn" data-mode="practice">
@@ -194,8 +194,8 @@
                   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                 </div>
                 <div class="mode-body">
-                  <strong>Práctica Guiada</strong>
-                  <span>Corrección instantánea al marcar, racha de aciertos y referencia exacta de documento y página.</span>
+                  <strong>Simulacro Guiado (Corrección Inmediata)</strong>
+                  <span>Al elegir una opción, te indica al instante si acertaste o cuál era la respuesta correcta.</span>
                 </div>
               </button>
               <button type="button" class="mode-card interactive-btn" data-mode="timed">
@@ -204,7 +204,7 @@
                 </div>
                 <div class="mode-body">
                   <strong>Contrarreloj por Pregunta</strong>
-                  <span>Temporizador individual por cada pregunta. Al agotarse el tiempo avanza automáticamente.</span>
+                  <span>Simulacro real con temporizador individual por cada pregunta.</span>
                 </div>
               </button>
             </div>
@@ -289,8 +289,16 @@
               <input id="input-pass-score" type="range" min="50" max="95" step="5" value="70" class="range-slider">
             </div>
 
-            <!-- Opciones de aleatorización -->
+            <!-- Opciones de aleatorización y avance -->
             <div class="param-group switches-group">
+              <label class="switch-row">
+                <span>
+                  <strong>Avance automático al responder</strong>
+                  <small>Pasa a la siguiente pregunta apenas eliges una alternativa</small>
+                </span>
+                <input id="opt-auto-advance" type="checkbox" checked>
+                <span class="switch-track"></span>
+              </label>
               <label class="switch-row">
                 <span>
                   <strong>Aleatorizar preguntas</strong>
@@ -349,6 +357,9 @@
         </div>
 
         <div class="exam-controls-cluster">
+          <button id="btn-toggle-exam-mode" class="btn btn-secondary btn-sm interactive-btn mode-toggle-btn" type="button" title="Alternar entre Simulacro Real y Corrección Inmediata">
+            <span id="toggle-exam-mode-label">Simulacro Real</span>
+          </button>
           <button id="btn-toggle-map-mobile" class="btn btn-secondary btn-sm interactive-btn mobile-only" type="button">
             Mapa
           </button>
