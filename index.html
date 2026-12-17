@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimulaPro — Plataforma Adaptativa de Simulacros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Lienzos de motion graphics de fondo y celebración -->
+  <canvas id="motion-bg" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Barra de navegación superior fija -->
+  <header id="app-header" class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button id="btn-brand-home" class="brand-logo interactive-btn" type="button" title="Ir al inicio">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#6366f1"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="32" height="32" rx="10" stroke="url(#logoGrad)" stroke-width="2.2" fill="rgba(56, 189, 248, 0.1)"/>
+              <path d="M11 18.5L15.5 23L25 13" stroke="url(#logoGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>SimulaPro</strong>
+            <small>Motor ESBAS Adaptativo</small>
+          </span>
+        </button>
+        <div id="active-bank-badge" class="bank-badge hidden">
+          <span class="badge-dot"></span>
+          <span id="active-bank-name">Sin banco</span>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Acciones principales">
+        <button id="btn-nav-home" class="btn btn-ghost interactive-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Biblioteca</span>
+        </button>
+        <button id="btn-nav-config" class="btn btn-ghost interactive-btn hidden" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configurar</span>
+        </button>
+        <button id="btn-toggle-sound" class="btn btn-icon interactive-btn" type="button" title="Sonido activado/desactivado" aria-label="Alternar sonido">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-toggle-theme" class="btn btn-icon interactive-btn" type="button" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <svg id="icon-theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-theme-moon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btn-show-shortcuts" class="btn btn-icon interactive-btn" type="button" title="Atajos de teclado (?)" aria-label="Atajos de teclado">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ========================================================= -->
+    <!-- VISTA 1: INICIO Y GESTOR DE BANCOS                        -->
+    <!-- ========================================================= -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <div class="hero-panel glass-card">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          Detección automática de módulos, temas y respuestas
+        </div>
+        <h1 id="home-title" class="hero-title">
+          Convierte cualquier base <span class="text-gradient">JSON</span> en un simulacro profesional tipo ESBAS
+        </h1>
+        <p class="hero-subtitle">
+          Adjunta archivos JSON de cualquier temática (como <strong>GPAB-CGBVP</strong>, medicina, derecho o ingeniería).
+          La plataforma separa automáticamente los módulos, filtra por temas, controla el tiempo y analiza tu rendimiento.
+        </p>
+
+        <!-- Zona de carga Drag & Drop -->
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Arrastra tu archivo JSON aquí o haz clic para seleccionarlo">
+          <input type="file" id="file-input" accept=".json,application/json" hidden>
+          <div class="drop-zone-rings" aria-hidden="true"></div>
+          <div class="drop-zone-icon">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="drop-zone-copy">
+            <strong>Arrastra y suelta tu archivo <code>.json</code> aquí</strong>
+            <span>o haz clic para explorar en tu computadora</span>
+          </div>
+          <div class="drop-zone-formats">
+            Soporta: Esquema GPAB-CGBVP • Arrays de preguntas • Bancos agrupados por módulos
+          </div>
+        </div>
+
+        <div class="hero-cta-row">
+          <button id="btn-open-paste" class="btn btn-secondary interactive-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            <span>Pegar JSON directamente</span>
+          </button>
+          <button id="btn-load-demo" class="btn btn-primary interactive-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Probar Demo GPAB-CGBVP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección de bancos guardados -->
+      <section class="home-section">
+        <div class="section-header">
+          <div>
+            <h2>Mis Bancos de Preguntas</h2>
+            <p class="section-desc">Bancos cargados listos para iniciar un nuevo simulacro</p>
+          </div>
+          <span id="banks-count-pill" class="count-pill">0 bancos</span>
+        </div>
+        <div id="banks-grid" class="banks-grid"></div>
+      </section>
+
+      <!-- Sección de historial reciente -->
+      <section class="home-section">
+        <div class="section-header">
+          <div>
+            <h2>Historial Reciente</h2>
+            <p class="section-desc">Últimos simulacros evaluados en este navegador</p>
+          </div>
+          <button id="btn-clear-history" class="btn btn-ghost btn-sm interactive-btn hidden" type="button">Limpiar historial</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: CONFIGURADOR ADAPTATIVO DE SIMULACRO             -->
+    <!-- ========================================================= -->
+    <section id="view-config" class="view" aria-labelledby="config-bank-title">
+      <div class="config-header glass-card">
+        <div class="config-header-main">
+          <button id="btn-config-back" class="btn btn-ghost btn-sm interactive-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Cambiar banco</span>
+          </button>
+          <h1 id="config-bank-title">Título del Banco</h1>
+          <p id="config-bank-meta" class="config-meta"></p>
+        </div>
+        <div class="config-header-stats">
+          <div class="stat-mini">
+            <span class="stat-mini-label">Pool disponible</span>
+            <strong id="available-count" class="stat-mini-value">0</strong>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-mini-label">Módulos</span>
+            <strong id="config-modules-count" class="stat-mini-value">0</strong>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-mini-label">Temas</span>
+            <strong id="config-topics-count" class="stat-mini-value">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-grid">
+        <!-- Columna izquierda: Modo + Módulos + Temas -->
+        <div class="config-col-main">
+          <!-- Selector de Modo de Examen -->
+          <div class="glass-card config-block">
+            <div class="block-title-row">
+              <h2>1. Modalidad del Simulacro</h2>
+              <span class="block-hint">Elige cómo deseas ser evaluado</span>
+            </div>
+            <div class="mode-cards" id="mode-selector">
+              <button type="button" class="mode-card interactive-btn active" data-mode="esbas">
+                <div class="mode-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <div class="mode-body">
+                  <strong>Simulacro Oficial (Tipo ESBAS)</strong>
+                  <span>Cronómetro global, navegación libre, banderas de revisión y evaluación al finalizar.</span>
+                </div>
+              </button>
+              <button type="button" class="mode-card interactive-btn" data-mode="practice">
+                <div class="mode-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="mode-body">
+                  <strong>Práctica Guiada</strong>
+                  <span>Corrección instantánea al marcar, racha de aciertos y referencia exacta de documento y página.</span>
+                </div>
+              </button>
+              <button type="button" class="mode-card interactive-btn" data-mode="timed">
+                <div class="mode-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><path d="M12 2v3"/></svg>
+                </div>
+                <div class="mode-body">
+                  <strong>Contrarreloj por Pregunta</strong>
+                  <span>Temporizador individual por cada pregunta. Al agotarse el tiempo avanza automáticamente.</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Separador Automático de Módulos / Documentos -->
+          <div class="glass-card config-block">
+            <div class="block-title-row">
+              <div>
+                <h2>2. Módulos / Documentos Detectados</h2>
+                <span class="block-hint">Separados automáticamente desde tu archivo JSON</span>
+              </div>
+              <div class="block-actions">
+                <button id="btn-modules-all" class="btn btn-ghost btn-xs interactive-btn" type="button">Todos</button>
+                <button id="btn-modules-none" class="btn btn-ghost btn-xs interactive-btn" type="button">Ninguno</button>
+              </div>
+            </div>
+            <div id="modules-selector" class="modules-grid"></div>
+          </div>
+
+          <!-- Filtro Dinámico de Temas -->
+          <div class="glass-card config-block">
+            <div class="block-title-row">
+              <div>
+                <h2>3. Filtro por Temas</h2>
+                <span class="block-hint">Opcional: afina el simulacro a subtemas específicos</span>
+              </div>
+              <div class="block-actions">
+                <button id="btn-topics-all" class="btn btn-ghost btn-xs interactive-btn" type="button">Todos</button>
+                <button id="btn-topics-none" class="btn btn-ghost btn-xs interactive-btn" type="button">Ninguno</button>
+              </div>
+            </div>
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="topic-search" type="search" placeholder="Buscar tema (ej. Primeros auxilios, Nudos, Historia...)">
+            </div>
+            <div id="topics-selector" class="topics-chips"></div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Parámetros de tiempo y cantidad -->
+        <aside class="config-col-side">
+          <div class="glass-card config-block sticky-side">
+            <h2>4. Parámetros de Evaluación</h2>
+
+            <!-- Cantidad de preguntas -->
+            <div class="param-group">
+              <div class="param-label-row">
+                <label for="input-question-count">Cantidad de preguntas</label>
+                <strong id="display-question-count" class="mono-pill">20</strong>
+              </div>
+              <input id="input-question-count" type="range" min="1" max="100" value="20" class="range-slider">
+              <div class="preset-row" id="question-presets">
+                <button type="button" class="chip-btn interactive-btn" data-q="10">10</button>
+                <button type="button" class="chip-btn interactive-btn" data-q="20">20</button>
+                <button type="button" class="chip-btn interactive-btn" data-q="40">40</button>
+                <button type="button" class="chip-btn interactive-btn" data-q="50">50</button>
+                <button type="button" class="chip-btn interactive-btn" data-q="100">100</button>
+                <button type="button" class="chip-btn interactive-btn" data-q="all">Todas</button>
+              </div>
+            </div>
+
+            <!-- Control de Tiempo -->
+            <div class="param-group">
+              <div class="param-label-row">
+                <label for="input-time-value" id="label-time-title">Tiempo total (minutos)</label>
+                <strong id="display-time-value" class="mono-pill">30 min</strong>
+              </div>
+              <div class="time-input-row">
+                <input id="input-time-value" type="number" min="0" max="300" value="30" class="num-input">
+                <span id="time-unit-label" class="unit-tag">minutos (0 = sin límite)</span>
+              </div>
+              <div class="preset-row" id="time-presets"></div>
+            </div>
+
+            <!-- Nota mínima -->
+            <div class="param-group">
+              <div class="param-label-row">
+                <label for="input-pass-score">Nota mínima aprobatoria</label>
+                <strong id="display-pass-score" class="mono-pill">70% (14/20)</strong>
+              </div>
+              <input id="input-pass-score" type="range" min="50" max="95" step="5" value="70" class="range-slider">
+            </div>
+
+            <!-- Opciones de aleatorización -->
+            <div class="param-group switches-group">
+              <label class="switch-row">
+                <span>
+                  <strong>Aleatorizar preguntas</strong>
+                  <small>Orden distinto en cada intento</small>
+                </span>
+                <input id="opt-shuffle-q" type="checkbox" checked>
+                <span class="switch-track"></span>
+              </label>
+              <label class="switch-row">
+                <span>
+                  <strong>Aleatorizar alternativas</strong>
+                  <small>Mezcla A, B, C, D preservando la respuesta</small>
+                </span>
+                <input id="opt-shuffle-opt" type="checkbox">
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <button id="btn-start-exam" class="btn btn-primary btn-lg btn-glow interactive-btn" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Iniciar Simulacro</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: SALA DE SIMULACRO ACTIVO                         -->
+    <!-- ========================================================= -->
+    <section id="view-exam" class="view" aria-label="Sala de simulacro activo">
+      <!-- Barra superior del examen -->
+      <div class="exam-topbar glass-card">
+        <div class="exam-progress-cluster">
+          <div class="exam-progress-text">
+            <span id="exam-mode-pill" class="mode-pill">ESBAS</span>
+            <strong id="exam-counter">Pregunta 1 de 20</strong>
+            <span id="streak-badge" class="streak-badge hidden">Racha: 0</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="exam-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="exam-timer-cluster">
+          <div id="timer-widget" class="timer-widget">
+            <svg class="timer-svg" viewBox="0 0 44 44" aria-hidden="true">
+              <circle class="timer-ring-bg" cx="22" cy="22" r="18"/>
+              <circle id="timer-ring-progress" class="timer-ring-fg" cx="22" cy="22" r="18"/>
+            </svg>
+            <div class="timer-readout">
+              <small id="timer-sub-label">Restante</small>
+              <strong id="timer-display" class="mono">30:00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="exam-controls-cluster">
+          <button id="btn-toggle-map-mobile" class="btn btn-secondary btn-sm interactive-btn mobile-only" type="button">
+            Mapa
+          </button>
+          <button id="btn-flag-question" class="btn btn-secondary btn-sm interactive-btn" type="button" title="Marcar para revisar luego (F)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Marcar</span>
+          </button>
+          <button id="btn-pause-exam" class="btn btn-secondary btn-sm interactive-btn" type="button" title="Pausar examen (Espacio)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span>Pausar</span>
+          </button>
+          <button id="btn-finish-exam" class="btn btn-danger btn-sm interactive-btn" type="button">
+            <span>Finalizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Layout de 2 columnas: Pregunta + Navegador ESBAS -->
+      <div class="exam-workspace">
+        <div id="question-stage" class="question-stage">
+          <article id="question-card" class="glass-card question-card">
+            <div class="question-meta-row">
+              <div class="question-tags">
+                <span id="q-badge-module" class="q-badge q-badge-module">MOD1</span>
+                <span id="q-badge-topic" class="q-badge q-badge-topic">Tema</span>
+              </div>
+              <div class="question-ref-group">
+                <span id="q-badge-id" class="q-id mono">ID-001</span>
+                <span id="q-badge-page" class="q-page hidden">Pág. 1</span>
+              </div>
+            </div>
+
+            <h2 id="question-text" class="question-text">Cargando pregunta...</h2>
+
+            <div class="options-hint">
+              <span>Selecciona una alternativa (A-D o 1-4) • Clic derecho para descartar/tachar</span>
+            </div>
+
+            <div id="options-list" class="options-list" role="radiogroup" aria-label="Alternativas"></div>
+
+            <!-- Panel de feedback inmediato (solo modo práctica) -->
+            <div id="instant-feedback" class="instant-feedback hidden" aria-live="polite">
+              <div class="feedback-header">
+                <strong id="feedback-title">Correcto</strong>
+                <span id="feedback-ref" class="feedback-ref"></span>
+              </div>
+              <p id="feedback-detail"></p>
+            </div>
+
+            <div class="question-footer">
+              <button id="btn-prev-q" class="btn btn-secondary interactive-btn" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Anterior</span>
+              </button>
+              <button id="btn-clear-q" class="btn btn-ghost interactive-btn" type="button">
+                Limpiar selección
+              </button>
+              <button id="btn-next-q" class="btn btn-primary interactive-btn" type="button">
+                <span>Siguiente</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Panel Lateral: Navegador tipo ESBAS -->
+        <aside id="question-navigator" class="glass-card question-navigator" aria-label="Navegador de preguntas">
+          <div class="nav-header">
+            <h3>Mapa de Preguntas</h3>
+            <button id="btn-close-map-mobile" class="btn btn-ghost btn-xs mobile-only" type="button">Cerrar</button>
+          </div>
+
+          <div class="nav-summary">
+            <div class="nav-stat">
+              <span class="dot dot-answered"></span>
+              <span id="nav-count-answered">0</span> Respondidas
+            </div>
+            <div class="nav-stat">
+              <span class="dot dot-unanswered"></span>
+              <span id="nav-count-unanswered">0</span> Libres
+            </div>
+            <div class="nav-stat">
+              <span class="dot dot-flagged"></span>
+              <span id="nav-count-flagged">0</span> Marcadas
+            </div>
+          </div>
+
+          <div class="nav-filters" id="nav-filter-tabs">
+            <button type="button" class="nav-filter-btn active" data-filter="all">Todas</button>
+            <button type="button" class="nav-filter-btn" data-filter="unanswered">Libres</button>
+            <button type="button" class="nav-filter-btn" data-filter="flagged">Marcadas</button>
+          </div>
+
+          <div id="nav-grid" class="nav-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 4: PANEL DE RESULTADOS Y ANALÍTICA                  -->
+    <!-- ========================================================= -->
+    <section id="view-results" class="view" aria-labelledby="results-title">
+      <div class="results-hero glass-card">
+        <div class="result-ring-wrap">
+          <svg class="result-ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="result-ring-bg" cx="80" cy="80" r="68"/>
+            <circle id="result-ring-progress" class="result-ring-fg" cx="80" cy="80" r="68"/>
+          </svg>
+          <div class="result-ring-center">
+            <strong id="result-percent" class="result-percent">0%</strong>
+            <span id="result-grade-20" class="result-grade-20">0.0 / 20</span>
+          </div>
+        </div>
+
+        <div class="results-summary-body">
+          <div id="result-status-badge" class="status-badge">EVALUADO</div>
+          <h1 id="results-title">Resultados del Simulacro</h1>
+          <p id="results-subtitle" class="results-subtitle"></p>
+
+          <div class="results-metrics-grid">
+            <div class="metric-box metric-correct">
+              <span>Correctas</span>
+              <strong id="res-correct">0</strong>
+            </div>
+            <div class="metric-box metric-wrong">
+              <span>Incorrectas</span>
+              <strong id="res-wrong">0</strong>
+            </div>
+            <div class="metric-box metric-omitted">
+              <span>Omitidas</span>
+              <strong id="res-omitted">0</strong>
+            </div>
+            <div class="metric-box">
+              <span>Tiempo</span>
+              <strong id="res-time">00:00</strong>
+            </div>
+            <div class="metric-box">
+              <span>Ritmo prom.</span>
+              <strong id="res-pace">0s/preg</strong>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button id="btn-retry-wrong" class="btn btn-primary interactive-btn" type="button">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Practicar Solo Errores</span>
+            </button>
+            <button id="btn-retry-same" class="btn btn-secondary interactive-btn" type="button">
+              Repetir Simulacro
+            </button>
+            <button id="btn-back-config" class="btn btn-secondary interactive-btn" type="button">
+              Nueva Configuración
+            </button>
+            <button id="btn-print-results" class="btn btn-ghost interactive-btn" type="button">
+              Imprimir / PDF
+            </button>
+            <button id="btn-export-results" class="btn btn-ghost interactive-btn" type="button">
+              Exportar JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose Analítico -->
+      <div class="analytics-grid">
+        <div class="glass-card analytics-card">
+          <h2>Rendimiento por Módulo / Documento</h2>
+          <p class="section-desc">Ordenado de menor a mayor acierto para priorizar tu repaso</p>
+          <div id="breakdown-modules" class="breakdown-list"></div>
+        </div>
+        <div class="glass-card analytics-card">
+          <h2>Rendimiento por Tema</h2>
+          <p class="section-desc">Detecta los temas específicos que necesitan refuerzo</p>
+          <div id="breakdown-topics" class="breakdown-list"></div>
+        </div>
+      </div>
+
+      <!-- Revisión detallada de preguntas -->
+      <div class="glass-card review-section">
+        <div class="review-header">
+          <div>
+            <h2>Revisión Detallada de Preguntas</h2>
+            <p class="section-desc">Verifica cada respuesta con su documento de origen y número de página</p>
+          </div>
+          <div id="review-filter-tabs" class="review-tabs">
+            <button type="button" class="tab-btn active" data-review="all">Todas</button>
+            <button type="button" class="tab-btn" data-review="wrong">Incorrectas</button>
+            <button type="button" class="tab-btn" data-review="correct">Correctas</button>
+            <button type="button" class="tab-btn" data-review="omitted">Omitidas</button>
+            <button type="button" class="tab-btn" data-review="flagged">Marcadas</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALES Y OVERLAYS                                        -->
+  <!-- ========================================================= -->
+  <!-- Modal: Pegar JSON -->
+  <div id="modal-paste" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-paste-title">
+    <div class="modal-box glass-card">
+      <div class="modal-header">
+        <h3 id="modal-paste-title">Pegar Base de Datos JSON</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-paste" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label for="paste-bank-name" class="field-label">Nombre opcional del banco</label>
+        <input id="paste-bank-name" type="text" class="text-input" placeholder="Ej. Banco Simulacro Anatomía 2026">
+        <label for="paste-json-input" class="field-label">Contenido JSON</label>
+        <textarea id="paste-json-input" class="json-textarea" rows="10" placeholder='Pega aquí tu JSON (ej. { "preguntas": [...] } o [ { "pregunta": "...", "opciones": [...], "respuesta": "A" } ])'></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost modal-close interactive-btn" data-close="modal-paste" type="button">Cancelar</button>
+        <button id="btn-parse-pasted" class="btn btn-primary interactive-btn" type="button">Analizar y Cargar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Pausa del Simulacro -->
+  <div id="modal-pause" class="modal-overlay pause-blur hidden" role="dialog" aria-modal="true" aria-labelledby="modal-pause-title">
+    <div class="modal-box glass-card modal-sm text-center">
+      <div class="pause-icon">
+        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </div>
+      <h3 id="modal-pause-title">Simulacro en Pausa</h3>
+      <p>El cronómetro está detenido y el enunciado ha sido ocultado para mantener la integridad del simulacro.</p>
+      <div class="modal-footer center">
+        <button id="btn-resume-exam" class="btn btn-primary btn-lg interactive-btn" type="button">Reanudar Simulacro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Finalización -->
+  <div id="modal-confirm-finish" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-finish-title">
+    <div class="modal-box glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-finish-title">¿Finalizar y evaluar simulacro?</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-confirm-finish" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-finish-summary"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-close interactive-btn" data-close="modal-confirm-finish" type="button">Seguir respondiendo</button>
+        <button id="btn-confirm-finish-yes" class="btn btn-danger interactive-btn" type="button">Sí, evaluar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atajos de Teclado -->
+  <div id="modal-shortcuts" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-shortcuts-title">
+    <div class="modal-box glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-shortcuts-title">Atajos de Teclado en Examen</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-shortcuts" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="shortcuts-list">
+          <li><span>Seleccionar alternativa</span><div><kbd>A</kbd> - <kbd>D</kbd> o <kbd>1</kbd> - <kbd>4</kbd></div></li>
+          <li><span>Siguiente pregunta</span><div><kbd>&rarr;</kbd> o <kbd>Enter</kbd></div></li>
+          <li><span>Pregunta anterior</span><div><kbd>&larr;</kbd></div></li>
+          <li><span>Marcar con bandera</span><div><kbd>F</kbd></div></li>
+          <li><span>Pausar / Reanudar</span><div><kbd>Espacio</kbd></div></li>
+          <li><span>Descartar distractor</span><div><kbd>Clic derecho</kbd> sobre opción</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle de Esquema del Banco -->
+  <div id="modal-schema" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-schema-title">
+    <div class="modal-box glass-card">
+      <div class="modal-header">
+        <h3 id="modal-schema-title">Estructura Detectada del Banco</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-schema" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-schema-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary modal-close interactive-btn" data-close="modal-schema" type="button">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts clásicos con defer para compatibilidad 100% file:// -->
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/motion.js"></script>
+  <script defer src="js/parser.js"></script>
+  <script defer src="js/sample-data.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
