@@ -27,6 +27,7 @@
       questionCount: 20,
       timeValue: 30, // minutos en esbas/practice, segundos por pregunta en timed
       passScore: 70,
+      autoAdvance: true,
       shuffleQuestions: true,
       shuffleOptions: false
     },
@@ -34,11 +35,19 @@
     // Sesión de examen activa
     exam: null,
     timerId: null,
+    autoAdvanceTimerId: null,
 
     // Último resultado evaluado
     lastResult: null,
     reviewFilter: 'all'
   };
+
+  function clearAutoAdvanceTimer() {
+    if (state.autoAdvanceTimerId) {
+      clearTimeout(state.autoAdvanceTimerId);
+      state.autoAdvanceTimerId = null;
+    }
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -487,7 +496,30 @@
   /* ========================================================================
      VISTA 3: MOTOR DEL SIMULACRO ACTIVO
      ======================================================================== */
+  function updateExamModeToggleUI() {
+    const ex = state.exam;
+    if (!ex) return;
+    const isPractice = ex.mode === 'practice';
+    const pill = $('exam-mode-pill');
+    const streak = $('streak-badge');
+    const toggleBtn = $('btn-toggle-exam-mode');
+    const toggleLabel = $('toggle-exam-mode-label');
+
+    if (isPractice) {
+      pill.textContent = 'CORRECCIÓN INMEDIATA';
+      streak.classList.remove('hidden');
+      if (toggleBtn) toggleBtn.setAttribute('data-live-mode', 'practice');
+      if (toggleLabel) toggleLabel.textContent = 'Corrección Inmediata';
+    } else {
+      pill.textContent = ex.mode === 'timed' ? 'CONTRARRELOJ REAL' : 'SIMULACRO REAL';
+      streak.classList.add('hidden');
+      if (toggleBtn) toggleBtn.setAttribute('data-live-mode', 'esbas');
+      if (toggleLabel) toggleLabel.textContent = ex.mode === 'timed' ? 'Contrarreloj Real' : 'Simulacro Real';
+    }
+  }
+
   function startExam(customPool) {
+    clearAutoAdvanceTimer();
     const bank = getActiveBank();
     if (!bank) return;
 
@@ -517,6 +549,7 @@
       bankTitle: bank.titulo,
       mode: mode,
       passScore: state.config.passScore,
+      autoAdvance: state.config.autoAdvance,
       questions: questions,
       currentIndex: 0,
       answers: {},       // { idx: 'A' }
@@ -534,9 +567,7 @@
       lastDirection: 'next'
     };
 
-    const modeNames = { esbas: 'ESBAS', practice: 'PRÁCTICA', timed: 'CONTRARRELOJ' };
-    $('exam-mode-pill').textContent = modeNames[mode] || 'SIMULACRO';
-    $('streak-badge').classList.toggle('hidden', mode !== 'practice');
+    updateExamModeToggleUI();
 
     SimulaPro.Motion.setMood('focus');
     switchView('exam');
@@ -699,9 +730,12 @@
     const fb = $('instant-feedback');
     if (isLocked) {
       const isRight = selectedKey === q.respuesta_correcta;
+      const corrOpt = q.alternativas.find(function (a) { return a.key === q.respuesta_correcta; });
       fb.classList.remove('hidden', 'is-correct', 'is-wrong');
       fb.classList.add(isRight ? 'is-correct' : 'is-wrong');
-      $('feedback-title').textContent = isRight ? '¡Respuesta correcta!' : 'Respuesta incorrecta — La correcta es ' + q.respuesta_correcta;
+      $('feedback-title').textContent = isRight
+        ? '¡Correcto! Respuesta acertada.'
+        : 'Incorrecto — La respuesta correcta era ' + q.respuesta_correcta + ') ' + (corrOpt ? corrOpt.text : '');
       const refParts = [q.documento_titulo];
       if (q.archivo) refParts.push(q.archivo);
       if (q.pagina !== null) refParts.push('Pág. ' + q.pagina);
@@ -727,12 +761,15 @@
     const idx = ex.currentIndex;
     if (ex.mode === 'practice' && ex.locked.has(idx)) return;
 
+    clearAutoAdvanceTimer();
+
     const q = ex.questions[idx];
     ex.answers[idx] = optKey;
+    const isRight = optKey === q.respuesta_correcta;
 
     if (ex.mode === 'practice') {
       ex.locked.add(idx);
-      if (optKey === q.respuesta_correcta) {
+      if (isRight) {
         ex.streak += 1;
         ex.bestStreak = Math.max(ex.bestStreak, ex.streak);
         SimulaPro.Sound.correct();
@@ -746,6 +783,21 @@
 
     renderCurrentQuestion();
     renderNavigator();
+
+    if (ex.autoAdvance) {
+      const delay = ex.mode === 'practice' ? (isRight ? 1100 : 2000) : 260;
+      state.autoAdvanceTimerId = setTimeout(function () {
+        state.autoAdvanceTimerId = null;
+        if (!state.exam || state.exam.paused || state.currentView !== 'exam') return;
+        if (state.exam.currentIndex < state.exam.questions.length - 1) {
+          goToQuestion(state.exam.currentIndex + 1);
+        } else if (state.exam.mode !== 'practice') {
+          requestFinishExam();
+        } else {
+          showToast('Última pregunta respondida. Pulsa Finalizar para ver tu reporte.', 'info');
+        }
+      }, delay);
+    }
   }
 
   function toggleStrikeOption(optKey) {
@@ -765,6 +817,7 @@
   }
 
   function goToQuestion(targetIndex) {
+    clearAutoAdvanceTimer();
     const ex = state.exam;
     if (!ex) return;
     if (targetIndex < 0 || targetIndex >= ex.questions.length) return;
@@ -813,6 +866,7 @@
   }
 
   function requestFinishExam() {
+    clearAutoAdvanceTimer();
     const ex = state.exam;
     if (!ex) return;
     let unanswered = 0;
@@ -832,6 +886,7 @@
      VISTA 4: EVALUACIÓN, ANALÍTICA Y REVISIÓN
      ======================================================================== */
   function finalizeExam() {
+    clearAutoAdvanceTimer();
     closeModal('modal-confirm-finish');
     closeModal('modal-pause');
     stopExamTimer();
@@ -1058,6 +1113,7 @@
   }
 
   function togglePause() {
+    clearAutoAdvanceTimer();
     const ex = state.exam;
     if (!ex || state.currentView !== 'exam') return;
     ex.paused = !ex.paused;
@@ -1084,18 +1140,21 @@
   function bindEvents() {
     // Navegación principal
     $('btn-brand-home').addEventListener('click', function () {
+      clearAutoAdvanceTimer();
       stopExamTimer();
       closeModal('modal-pause');
       renderHome();
       switchView('home');
     });
     $('btn-nav-home').addEventListener('click', function () {
+      clearAutoAdvanceTimer();
       stopExamTimer();
       closeModal('modal-pause');
       renderHome();
       switchView('home');
     });
     $('btn-nav-config').addEventListener('click', function () {
+      clearAutoAdvanceTimer();
       stopExamTimer();
       closeModal('modal-pause');
       if (getActiveBank()) switchView('config');
@@ -1327,11 +1386,30 @@
       $('display-pass-score').textContent = val + '% (' + grade20 + '/20)';
     });
 
+    $('opt-auto-advance').addEventListener('change', function (e) {
+      state.config.autoAdvance = e.target.checked;
+    });
     $('opt-shuffle-q').addEventListener('change', function (e) {
       state.config.shuffleQuestions = e.target.checked;
     });
     $('opt-shuffle-opt').addEventListener('change', function (e) {
       state.config.shuffleOptions = e.target.checked;
+    });
+
+    $('btn-toggle-exam-mode').addEventListener('click', function () {
+      const ex = state.exam;
+      if (!ex) return;
+      clearAutoAdvanceTimer();
+      ex.mode = ex.mode === 'practice' ? 'esbas' : 'practice';
+      updateExamModeToggleUI();
+      renderCurrentQuestion();
+      SimulaPro.Sound.click();
+      showToast(
+        ex.mode === 'practice'
+          ? 'Modo cambiado a: Corrección Inmediata'
+          : 'Modo cambiado a: Simulacro Real (resultados al final)',
+        'info'
+      );
     });
 
     $('btn-start-exam').addEventListener('click', function () {
