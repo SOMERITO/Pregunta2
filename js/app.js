@@ -554,6 +554,7 @@
       currentIndex: 0,
       answers: {},       // { idx: 'A' }
       flagged: new Set(),
+      guessed: new Set(),
       struck: {},        // { idx: Set(['B']) }
       locked: new Set(), // en modo práctica
       streak: 0,
@@ -571,7 +572,7 @@
 
     SimulaPro.Motion.setMood('focus');
     switchView('exam');
-    renderCurrentQuestion();
+    renderCurrentQuestion(true);
     renderNavigator();
     startExamTimer();
   }
@@ -625,7 +626,7 @@
       ex.currentIndex += 1;
       ex.remainingSeconds = ex.initialSeconds;
       ex.lastDirection = 'next';
-      renderCurrentQuestion();
+      renderCurrentQuestion(true);
       renderNavigator();
       updateTimerUI();
     } else {
@@ -668,7 +669,7 @@
     }
   }
 
-  function renderCurrentQuestion() {
+  function renderCurrentQuestion(animateTransition) {
     const ex = state.exam;
     if (!ex) return;
 
@@ -678,16 +679,42 @@
 
     $('exam-counter').textContent = 'Pregunta ' + (idx + 1) + ' de ' + total;
     $('exam-progress-fill').style.width = (((idx + 1) / total) * 100) + '%';
-    $('streak-badge').textContent = 'Racha: ' + ex.streak;
 
     const card = $('question-card');
     card.classList.remove('anim-next', 'anim-prev');
-    void card.offsetWidth; // Reiniciar animación CSS
-    card.classList.add(ex.lastDirection === 'prev' ? 'anim-prev' : 'anim-next');
+    if (animateTransition) {
+      void card.offsetWidth; // Reiniciar animación CSS solo al cambiar de pregunta
+      card.classList.add(ex.lastDirection === 'prev' ? 'anim-prev' : 'anim-next');
+    }
 
     $('q-badge-module').textContent = q.documento_id;
     $('q-badge-topic').textContent = q.tema;
     $('q-badge-id').textContent = q.id;
+    $('question-text').textContent = q.pregunta;
+
+    const optionsList = $('options-list');
+    const enterCls = animateTransition ? ' option-enter' : '';
+    optionsList.innerHTML = q.alternativas.map(function (opt, i) {
+      return (
+        '<button type="button" class="option-btn' + enterCls + '" data-opt-key="' + escapeHtml(opt.key) + '" style="--i:' + i + '">' +
+          '<span class="option-key">' + escapeHtml(opt.key) + '</span>' +
+          '<span class="option-text">' + escapeHtml(opt.text) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    syncCurrentQuestionUI();
+  }
+
+  function syncCurrentQuestionUI() {
+    const ex = state.exam;
+    if (!ex) return;
+
+    const idx = ex.currentIndex;
+    const q = ex.questions[idx];
+    const total = ex.questions.length;
+
+    $('streak-badge').textContent = 'Racha: ' + ex.streak;
 
     const pageEl = $('q-badge-page');
     if (q.pagina !== null && ex.mode === 'practice') {
@@ -697,34 +724,18 @@
       pageEl.classList.add('hidden');
     }
 
-    $('question-text').textContent = q.pregunta;
-
     const selectedKey = ex.answers[idx];
     const isLocked = ex.mode === 'practice' && ex.locked.has(idx);
     const struckSet = ex.struck[idx] || new Set();
 
-    const optionsList = $('options-list');
-    optionsList.innerHTML = q.alternativas.map(function (opt, i) {
-      const classes = ['option-btn'];
-      if (selectedKey === opt.key) classes.push('selected');
-      if (struckSet.has(opt.key)) classes.push('struck');
-
-      if (isLocked) {
-        if (opt.key === q.respuesta_correcta) {
-          classes.push('correct');
-        } else if (selectedKey === opt.key) {
-          classes.push('wrong');
-        }
-      }
-
-      return (
-        '<button type="button" class="' + classes.join(' ') + '" data-opt-key="' + escapeHtml(opt.key) + '" ' +
-        'style="--i:' + i + '"' + (isLocked ? ' disabled' : '') + '>' +
-          '<span class="option-key">' + escapeHtml(opt.key) + '</span>' +
-          '<span class="option-text">' + escapeHtml(opt.text) + '</span>' +
-        '</button>'
-      );
-    }).join('');
+    document.querySelectorAll('#options-list .option-btn').forEach(function (btn) {
+      const optKey = btn.dataset.optKey;
+      btn.classList.toggle('selected', selectedKey === optKey);
+      btn.classList.toggle('struck', struckSet.has(optKey));
+      btn.classList.toggle('correct', isLocked && optKey === q.respuesta_correcta);
+      btn.classList.toggle('wrong', isLocked && optKey !== q.respuesta_correcta && selectedKey === optKey);
+      btn.disabled = isLocked;
+    });
 
     // Feedback en modo práctica
     const fb = $('instant-feedback');
@@ -745,9 +756,14 @@
       fb.classList.add('hidden');
     }
 
-    // Estado de bandera y botones de navegación
-    const flagBtn = $('btn-flag-question');
-    flagBtn.classList.toggle('flagged', ex.flagged.has(idx));
+    // Estado de bandera, botón Adiviné y botones de navegación
+    $('btn-flag-question').classList.toggle('flagged', ex.flagged.has(idx));
+    const guessBtn = $('btn-guess-question');
+    if (guessBtn) {
+      const isGuessed = ex.guessed.has(idx);
+      guessBtn.classList.toggle('guessed', isGuessed);
+      guessBtn.querySelector('span').textContent = isGuessed ? 'Adivinada' : 'Adiviné';
+    }
 
     $('btn-prev-q').disabled = idx === 0;
     $('btn-clear-q').disabled = isLocked || !selectedKey;
@@ -781,7 +797,7 @@
       SimulaPro.Sound.select();
     }
 
-    renderCurrentQuestion();
+    syncCurrentQuestionUI();
     renderNavigator();
 
     if (ex.autoAdvance) {
@@ -813,7 +829,7 @@
       ex.struck[idx].add(optKey);
     }
     SimulaPro.Sound.click();
-    renderCurrentQuestion();
+    syncCurrentQuestionUI();
   }
 
   function goToQuestion(targetIndex) {
@@ -830,7 +846,7 @@
       updateTimerUI();
     }
 
-    renderCurrentQuestion();
+    renderCurrentQuestion(true);
     renderNavigator();
   }
 
@@ -846,19 +862,23 @@
     $('nav-count-answered').textContent = answered;
     $('nav-count-unanswered').textContent = total - answered;
     $('nav-count-flagged').textContent = ex.flagged.size;
+    $('nav-count-guessed').textContent = ex.guessed.size;
 
     const grid = $('nav-grid');
     grid.innerHTML = ex.questions.map(function (_, i) {
       const isAns = Boolean(ex.answers[i]);
       const isFlag = ex.flagged.has(i);
+      const isGuess = ex.guessed.has(i);
       const isCurr = i === ex.currentIndex;
 
       if (ex.navFilter === 'unanswered' && isAns) return '';
       if (ex.navFilter === 'flagged' && !isFlag) return '';
+      if (ex.navFilter === 'guessed' && !isGuess) return '';
 
       const cls = ['nav-cell'];
       if (isAns) cls.push('answered');
       if (isFlag) cls.push('flagged');
+      if (isGuess) cls.push('guessed');
       if (isCurr) cls.push('current');
 
       return '<button type="button" class="' + cls.join(' ') + '" data-nav-idx="' + i + '">' + (i + 1) + '</button>';
@@ -897,16 +917,24 @@
     let correctas = 0;
     let incorrectas = 0;
     let omitidas = 0;
+    let adivinadas = 0;
+    let adivinadasCorrectas = 0;
     const modStats = {};
     const topicStats = {};
 
     const detalles = ex.questions.map(function (q, i) {
       const userAns = ex.answers[i] || null;
       const status = !userAns ? 'omitted' : (userAns === q.respuesta_correcta ? 'correct' : 'wrong');
+      const isGuessed = ex.guessed.has(i);
 
       if (status === 'correct') correctas += 1;
       else if (status === 'wrong') incorrectas += 1;
       else omitidas += 1;
+
+      if (isGuessed) {
+        adivinadas += 1;
+        if (status === 'correct') adivinadasCorrectas += 1;
+      }
 
       if (!modStats[q.documento_id]) {
         modStats[q.documento_id] = { label: q.documento_id + ' — ' + q.documento_titulo, correct: 0, total: 0 };
@@ -925,7 +953,8 @@
         question: q,
         userAnswer: userAns,
         status: status,
-        flagged: ex.flagged.has(i)
+        flagged: ex.flagged.has(i),
+        guessed: isGuessed
       };
     });
 
@@ -946,6 +975,8 @@
       correctas: correctas,
       incorrectas: incorrectas,
       omitidas: omitidas,
+      adivinadas: adivinadas,
+      adivinadasCorrectas: adivinadasCorrectas,
       porcentaje: porcentaje,
       nota20: nota20,
       aprobado: aprobado,
@@ -1004,11 +1035,15 @@
     $('res-correct').textContent = res.correctas;
     $('res-wrong').textContent = res.incorrectas;
     $('res-omitted').textContent = res.omitidas;
+    $('res-guessed').textContent = res.adivinadas > 0
+      ? res.adivinadas + ' (' + res.adivinadasCorrectas + ' ok)'
+      : '0';
     $('res-time').textContent = formatDuration(res.tiempoSegundos);
     $('res-pace').textContent = res.ritmoSeg + 's/preg';
 
     const wrongCount = res.incorrectas + res.omitidas;
     $('btn-retry-wrong').disabled = wrongCount === 0;
+    $('btn-retry-guessed').classList.toggle('hidden', res.adivinadas === 0);
 
     renderBreakdown($('breakdown-modules'), res.modStats);
     renderBreakdown($('breakdown-topics'), res.topicStats);
@@ -1051,6 +1086,7 @@
     const items = res.detalles.filter(function (d) {
       if (filter === 'all') return true;
       if (filter === 'flagged') return d.flagged;
+      if (filter === 'guessed') return d.guessed;
       return d.status === filter;
     });
 
@@ -1071,7 +1107,7 @@
       return (
         '<article class="review-item status-' + d.status + '">' +
           '<div class="review-item-head">' +
-            '<span><strong>#' + d.index + '</strong> • ' + escapeHtml(q.id) + (d.flagged ? ' • ⚑ Marcada' : '') + '</span>' +
+            '<span><strong>#' + d.index + '</strong> • ' + escapeHtml(q.id) + (d.flagged ? ' • ⚑ Marcada' : '') + (d.guessed ? ' • 🎲 Adivinada' : '') + '</span>' +
             '<strong>' + statusLabel + '</strong>' +
           '</div>' +
           '<p class="review-question">' + escapeHtml(q.pregunta) + '</p>' +
@@ -1402,7 +1438,7 @@
       clearAutoAdvanceTimer();
       ex.mode = ex.mode === 'practice' ? 'esbas' : 'practice';
       updateExamModeToggleUI();
-      renderCurrentQuestion();
+      syncCurrentQuestionUI();
       SimulaPro.Sound.click();
       showToast(
         ex.mode === 'practice'
@@ -1444,9 +1480,10 @@
     $('btn-clear-q').addEventListener('click', function () {
       const ex = state.exam;
       if (!ex || ex.mode === 'practice') return;
+      clearAutoAdvanceTimer();
       delete ex.answers[ex.currentIndex];
       SimulaPro.Sound.click();
-      renderCurrentQuestion();
+      syncCurrentQuestionUI();
       renderNavigator();
     });
     $('btn-flag-question').addEventListener('click', function () {
@@ -1458,7 +1495,19 @@
         ex.flagged.add(ex.currentIndex);
       }
       SimulaPro.Sound.flag();
-      renderCurrentQuestion();
+      syncCurrentQuestionUI();
+      renderNavigator();
+    });
+    $('btn-guess-question').addEventListener('click', function () {
+      const ex = state.exam;
+      if (!ex) return;
+      if (ex.guessed.has(ex.currentIndex)) {
+        ex.guessed.delete(ex.currentIndex);
+      } else {
+        ex.guessed.add(ex.currentIndex);
+      }
+      SimulaPro.Sound.flag();
+      syncCurrentQuestionUI();
       renderNavigator();
     });
 
@@ -1497,7 +1546,7 @@
       if (!btn) return;
       state.reviewFilter = btn.dataset.review;
       document.querySelectorAll('#review-filter-tabs .tab-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
+        b.classList.toggle('active', b.dataset.review === state.reviewFilter);
       });
       renderReviewList();
     });
@@ -1508,6 +1557,13 @@
         .filter(function (d) { return d.status !== 'correct'; })
         .map(function (d) { return d.question; });
       if (wrongPool.length > 0) startExam(wrongPool);
+    });
+    $('btn-retry-guessed').addEventListener('click', function () {
+      if (!state.lastResult) return;
+      const guessedPool = state.lastResult.detalles
+        .filter(function (d) { return d.guessed; })
+        .map(function (d) { return d.question; });
+      if (guessedPool.length > 0) startExam(guessedPool);
     });
 
     $('btn-retry-same').addEventListener('click', function () {
@@ -1573,6 +1629,8 @@
         goToQuestion(state.exam.currentIndex - 1);
       } else if (keyUpper === 'F') {
         $('btn-flag-question').click();
+      } else if (keyUpper === 'G') {
+        $('btn-guess-question').click();
       }
     });
   }
