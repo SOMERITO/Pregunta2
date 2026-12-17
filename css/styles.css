@@ -22,6 +22,7 @@
   --accent-emerald: #10b981;
   --accent-amber: #f59e0b;
   --accent-red: #ef4444;
+  --accent-purple: #a855f7;
 
   --shadow-card: 0 20px 50px -12px rgba(2, 6, 23, 0.65);
   --shadow-glow: 0 0 28px rgba(56, 189, 248, 0.25);
@@ -56,6 +57,7 @@
   --accent-emerald: #059669;
   --accent-amber: #d97706;
   --accent-red: #dc2626;
+  --accent-purple: #9333ea;
 
   --shadow-card: 0 18px 40px -15px rgba(15, 23, 42, 0.14);
   --shadow-glow: 0 0 24px rgba(2, 132, 199, 0.2);
@@ -1326,6 +1328,12 @@ html, body {
   color: var(--accent-amber);
 }
 
+#btn-guess-question.guessed {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: var(--accent-purple);
+  color: var(--accent-purple);
+}
+
 /* Workspace de 2 columnas */
 .exam-workspace {
   display: grid;
@@ -1438,10 +1446,14 @@ html, body {
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  opacity: 1;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.option-btn.option-enter {
   opacity: 0;
-  animation: optionFadeIn 0.35s var(--ease-spring) forwards;
-  animation-delay: calc(var(--i, 0) * 45ms);
-  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  animation: optionFadeIn 0.32s var(--ease-spring) forwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 
 @keyframes optionFadeIn {
@@ -1601,8 +1613,9 @@ html, body {
 
 .nav-summary {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.45rem;
   font-size: 0.76rem;
   color: var(--text-secondary);
   margin-bottom: 0.85rem;
@@ -1624,10 +1637,11 @@ html, body {
 .dot-answered { background: var(--accent-cyan); }
 .dot-unanswered { background: var(--text-muted); }
 .dot-flagged { background: var(--accent-amber); }
+.dot-guessed { background: var(--accent-purple); }
 
 .nav-filters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.35rem;
   margin-bottom: 0.9rem;
 }
@@ -1698,6 +1712,17 @@ html, body {
   height: 7px;
   border-radius: 50%;
   background: var(--accent-amber);
+}
+
+.nav-cell.guessed::before {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-purple);
 }
 
 /* ==========================================================================
@@ -1825,6 +1850,7 @@ html, body {
 .metric-correct strong { color: var(--accent-emerald); }
 .metric-wrong strong { color: var(--accent-red); }
 .metric-omitted strong { color: var(--accent-amber); }
+.metric-guessed strong { color: var(--accent-purple); }
 
 .results-actions {
   display: flex;
