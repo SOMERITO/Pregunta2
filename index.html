@@ -88,13 +88,24 @@
         <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Arrastra tu archivo JSON aquí o haz clic para seleccionarlo">
           <input type="file" id="file-input" accept=".json,application/json" hidden>
           <div class="drop-zone-rings" aria-hidden="true"></div>
-          <div class="drop-zone-icon">
-            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
+
+          <div class="drop-zone-visual" aria-hidden="true">
+            <span class="drop-zone-file-card drop-zone-file-card--left">
+              <b>JSON</b><i></i><i></i><i></i>
+            </span>
+            <span class="drop-zone-file-card drop-zone-file-card--right">
+              <b>JSON</b><i></i><i></i><i></i>
+            </span>
+            <div class="drop-zone-icon">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <span class="drop-zone-orbit"></span>
           </div>
+
           <div class="drop-zone-copy">
             <strong>Arrastra y suelta tu archivo <code>.json</code> aquí</strong>
             <span>o haz clic para explorar en tu computadora</span>
@@ -663,18 +674,46 @@
     </div>
   </div>
 
-  <!-- Indicador global para arrastrar archivos desde cualquier parte de la ventana -->
+  <!-- Motion graphic de carga: se activa al detectar un archivo sobre cualquier zona -->
   <div id="global-drop-overlay" class="global-drop-overlay" aria-hidden="true">
     <div class="global-drop-card">
-      <div class="global-drop-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
+      <div class="global-drop-visual" aria-hidden="true">
+        <svg class="global-drop-route" viewBox="0 0 360 190" preserveAspectRatio="none">
+          <path class="global-route-path global-route-path--left" d="M56 48 C78 48 108 78 150 124"/>
+          <path class="global-route-path global-route-path--right" d="M304 48 C282 48 252 78 210 124"/>
+          <path class="global-route-path global-route-path--bottom" d="M180 174 C180 158 180 146 180 128"/>
         </svg>
+
+        <div class="global-file-card global-file-card--left">
+          <span class="global-file-label">JSON</span><i></i><i></i><i></i>
+        </div>
+        <div class="global-file-card global-file-card--right">
+          <span class="global-file-label">JSON</span><i></i><i></i><i></i>
+        </div>
+        <div class="global-file-card global-file-card--bottom">
+          <span class="global-file-label">JSON</span><i></i><i></i><i></i>
+        </div>
+
+        <div class="global-drop-icon">
+          <span class="global-drop-icon-halo"></span>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 40v8a4 4 0 0 0 4 4h30a4 4 0 0 0 4-4v-8"/>
+            <path class="global-upload-arrow" d="M32 40V12m-11 11L32 12l11 11"/>
+            <path d="M20 54h24" opacity=".45"/>
+          </svg>
+        </div>
+
+        <span class="global-drop-spark global-drop-spark--one"></span>
+        <span class="global-drop-spark global-drop-spark--two"></span>
+        <span class="global-drop-spark global-drop-spark--three"></span>
       </div>
-      <strong>Suelta tu archivo JSON aquí</strong>
-      <span>Puedes soltarlo en cualquier parte de la pantalla</span>
+
+      <div class="global-drop-copy">
+        <span class="global-drop-eyebrow"><i></i> CARGA INTELIGENTE ACTIVADA</span>
+        <strong>Suelta tu archivo JSON</strong>
+        <span>Puedes soltarlo en cualquier parte de la pantalla</span>
+        <div class="global-drop-hint"><kbd>.JSON</kbd><span>Detección automática de tu banco de preguntas</span></div>
+      </div>
     </div>
   </div>
 
