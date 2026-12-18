@@ -1279,7 +1279,7 @@
 
       const files = Array.from(e.dataTransfer.files || []);
       const jsonFile = files.find(function (file) {
-        return /\\.json$/i.test(file.name) || file.type === 'application/json';
+        return /\.json$/i.test(file.name) || file.type === 'application/json';
       });
 
       if (!jsonFile) {
