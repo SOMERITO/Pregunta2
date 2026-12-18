@@ -1232,22 +1232,69 @@
       }
     });
 
-    ['dragenter', 'dragover'].forEach(function (evName) {
-      dropZone.addEventListener(evName, function (e) {
-        e.preventDefault();
-        dropZone.classList.add('drag-over');
-      });
+    // Arrastrar archivos JSON en cualquier parte de la ventana.
+    // La capa visual no bloquea los eventos: el documento recibe el drop.
+    let globalFileDragActive = false;
+
+    function isFileTransfer(e) {
+      const transfer = e.dataTransfer;
+      if (!transfer) return false;
+      const types = Array.from(transfer.types || []);
+      return types.indexOf('Files') !== -1 || (transfer.files && transfer.files.length > 0);
+    }
+
+    function setGlobalFileDrag(active) {
+      globalFileDragActive = active;
+      document.body.classList.toggle('file-drag-active', active);
+    }
+
+    document.addEventListener('dragenter', function (e) {
+      if (!isFileTransfer(e)) return;
+      e.preventDefault();
+      setGlobalFileDrag(true);
     });
-    ['dragleave', 'drop'].forEach(function (evName) {
-      dropZone.addEventListener(evName, function (e) {
-        e.preventDefault();
-        dropZone.classList.remove('drag-over');
-      });
+
+    document.addEventListener('dragover', function (e) {
+      if (!isFileTransfer(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      setGlobalFileDrag(true);
     });
-    dropZone.addEventListener('drop', function (e) {
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFileObject(e.dataTransfer.files[0]);
+
+    document.addEventListener('dragleave', function (e) {
+      // Solo ocultar la indicación cuando el archivo sale de toda la ventana.
+      if (
+        globalFileDragActive &&
+        !e.relatedTarget &&
+        (e.target === document.documentElement || e.target === document.body || e.target === document)
+      ) {
+        setGlobalFileDrag(false);
       }
+    });
+
+    document.addEventListener('drop', function (e) {
+      if (!isFileTransfer(e)) return;
+      e.preventDefault();
+      setGlobalFileDrag(false);
+
+      const files = Array.from(e.dataTransfer.files || []);
+      const jsonFile = files.find(function (file) {
+        return /\\.json$/i.test(file.name) || file.type === 'application/json';
+      });
+
+      if (!jsonFile) {
+        showToast('Formato no compatible. Suelta un archivo .json.', 'error');
+        return;
+      }
+
+      handleFileObject(jsonFile);
+      if (files.length > 1) {
+        showToast('Se cargará el primer archivo JSON. Arrastra los demás por separado.', 'info');
+      }
+    });
+
+    window.addEventListener('dragend', function () {
+      setGlobalFileDrag(false);
     });
 
     // Demo y Pegar JSON
