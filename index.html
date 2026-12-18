@@ -663,6 +663,21 @@
     </div>
   </div>
 
+  <!-- Indicador global para arrastrar archivos desde cualquier parte de la ventana -->
+  <div id="global-drop-overlay" class="global-drop-overlay" aria-hidden="true">
+    <div class="global-drop-card">
+      <div class="global-drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <strong>Suelta tu archivo JSON aquí</strong>
+      <span>Puedes soltarlo en cualquier parte de la pantalla</span>
+    </div>
+  </div>
+
   <!-- Contenedor de notificaciones Toast -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
