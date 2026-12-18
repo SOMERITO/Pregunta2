@@ -2247,3 +2247,59 @@ kbd {
     border: 1px solid #cbd5e1;
   }
 }
+
+/* ==========================================================================
+   ARRASTRE GLOBAL DE ARCHIVOS
+   ========================================================================== */
+.global-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(9px);
+  pointer-events: none;
+}
+
+body.file-drag-active .global-drop-overlay {
+  display: flex;
+}
+
+.global-drop-card {
+  width: min(560px, 100%);
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+  border: 2px dashed var(--accent-emerald);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: 0 0 48px rgba(16, 185, 129, 0.22);
+  animation: viewEnter 0.2s var(--ease-spring);
+}
+
+.global-drop-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  color: var(--accent-emerald);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.global-drop-card strong {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  color: var(--text-primary);
+}
+
+.global-drop-card span {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
